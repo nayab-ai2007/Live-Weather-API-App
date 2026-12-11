@@ -8,7 +8,7 @@ def get_weather(city):
     return "Weather data nahi mil paya!"
 
 if __name__ == "__main__":
-    city_name = input("Shehar ka naam likhein (jaise Nirmal, Hyderabad): ")
+    city_name = input("Shehar ka naam likhein (jaise Nirmal,): ")
     print(get_weather(city_name))
     
   
