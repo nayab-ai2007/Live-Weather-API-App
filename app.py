@@ -7,7 +7,7 @@ st.title("🌦️ Live Weather API App")
 st.write("Duniya ke kisi bhi shehar ka real-time mausam (temperature aur weather condition) jaanein!")
 
 def get_weather(city):
-    url = f"https://wttr.in{city}?format=3"
+    url = f"https://wttr.in/{city}?format=3"
     response = requests.get(url)
     if response.status_code == 200:
         return response.text
