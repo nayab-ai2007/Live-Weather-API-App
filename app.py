@@ -1,26 +1,52 @@
 import streamlit as st
 import requests
+from urllib.parse import quote
 
 st.set_page_config(page_title="Live Weather App", page_icon="🌦️")
 
 st.title("🌦️ Live Weather API App")
-st.write("Duniya ke kisi bhi shehar ka real-time mausam (temperature aur weather condition) jaanein!")
+st.write("Check real-time temperature, humidity, wind speed, and rain details for any city!")
 
 def get_weather(city):
-    url = f"https://wttr.in/{city}?format=3"
-    response = requests.get(url)
-    if response.status_code == 200:
-        return response.text
-    return "Weather data nahi mil paya!"
+    encoded_city = quote(city.strip())
+    url = f"https://wttr.in/{encoded_city}?format=j1"
+    try:
+        response = requests.get(url, timeout=10)
+        if response.status_code == 200:
+            return response.json()
+    except requests.RequestException:
+        return None
+    return None
 
-city_name = st.text_input("Shehar ka naam likhein (jaise: Nirmal, Hyderabad, Delhi, London):", "Hyderabad")
+city_name = st.text_input("Enter a city name (e.g., Nirmal, Hyderabad, Delhi, London):", "Hyderabad")
 
-if st.button("Mausam Check Karein 🌤️"):
-    if city_name:
-        weather_info = get_weather(city_name)
-        st.success(f"**Live Update:** {weather_info}")
+if st.button("Check Weather 🌤️"):
+    if city_name.strip():
+        with st.spinner("Fetching live weather..."):
+            data = get_weather(city_name)
+
+        if data and "current_condition" in data:
+            current = data["current_condition"][0]
+            temp = current["temp_C"]
+            feels_like = current["FeelsLikeC"]
+            condition = current["weatherDesc"][0]["value"]
+            humidity = current["humidity"]
+            wind = current["windspeedKmph"]
+            rain = current["precipMM"]
+
+            st.success(f"**Live Weather in {city_name.strip().title()}:** {condition}")
+
+            col1, col2, col3 = st.columns(3)
+            col1.metric("🌡️ Temperature", f"{temp} °C", f"Feels like {feels_like} °C")
+            col2.metric("💧 Humidity", f"{humidity}%")
+            col3.metric("💨 Wind Speed", f"{wind} km/h")
+
+            st.info(f"🌧️ **Precipitation / Rain:** {rain} mm")
+        else:
+            st.error("Could not fetch weather data! Please check the city name or your internet connection.")
     else:
-        st.warning("Kripya pehle kisi shehar ka naam likhein!")
+        st.warning("Please enter a city name first!")
+
         
     
   
